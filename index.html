@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Clickable demo of Permission Slip, a ServiceNow app where employees request approval for AI tools. Built by Tonieka Lloyd.">
+<title>Permission Slip Demo</title>
+<link rel="icon" href="img/chappy-avatar.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a working copy of Tonieka's own portal, not a pitch page
+   IDEA the real /ps portal, with a "viewing as" switch so one visitor can play every role
+   PICTURE the portal itself: hero, Chappy, tiles and the live Approval Journey of your newest slip
+   COLOUR Cloud ground, Midnight Plum header, Electric Violet actions, Mint for "current", tier colors from the brand
+   TYPE Source Sans 3 (the portal theme's font) for both
+   LAYOUT laptop: portal column up to 1100px with tour card docked bottom-left; phone: stacked, tour as a bottom sheet */
+:root{color-scheme:light dark;--bg:light-dark(#F7F8FC,#140C1C);--panel:light-dark(#FFFFFF,#21162C);--ink:light-dark(#1A2233,#EDE4FA);--muted:light-dark(#5B6475,#B8A9CC);--line:light-dark(#E2DCEB,#3A2C49);--plum:#35164F;--violet:light-dark(#7838CB,#B58CF0);--violet-btn:#7838CB;--mint:#6EE7B7;--lav:light-dark(#EDE4FA,#2C1E3B);
+--low-bg:light-dark(#E1F5E9,#173524);--low:light-dark(#166534,#86E0A8);--med-bg:light-dark(#FFF1CF,#3A2A0C);--med:light-dark(#92400E,#F5C26B);--high-bg:light-dark(#FCE4E4,#3D1618);--high:light-dark(#991B1B,#F59A9A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Source Sans Pro",system-ui,sans-serif;overflow-x:clip;margin:0;padding-bottom:120px}
+a{color:var(--violet)}
+button,select,input,textarea{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--plum);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px;padding-block:8px}
+.logo{height:40px;width:auto;display:block}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav a{color:#EDE4FA;text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px;font-size:15px}
+.nav a.on,.nav a:hover{background:rgba(237,228,250,.14);color:#fff}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:#EDE4FA;white-space:nowrap}
+.who label{flex-shrink:0}.who select{min-width:0;max-width:260px;background:#4A2468;color:#fff;border:1px solid #7a5a96;border-radius:8px;padding:6px 8px;font-size:15px}
+.note{background:var(--lav);border-bottom:1px solid var(--line)}
+.note .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:8px;font-size:14px;color:var(--ink)}
+.note p{margin:0;flex:1 1 320px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;font-weight:600;cursor:pointer;min-height:42px;text-decoration:none}
+.btn:hover{border-color:var(--violet)}
+.btn.pri{background:var(--violet-btn);border-color:var(--violet-btn);color:#fff}
+.btn.pri:hover{background:#6327B0}
+.btn.red{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:14px}
+.btn:focus-visible,.nav a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+h1,h2,h3{line-height:1.1;letter-spacing:-.01em;margin:0 0 8px}
+h2{font-size:30px;color:var(--ink)}
+.hero{margin-top:24px;border-radius:18px;padding:32px 40px;display:flex;gap:16px;align-items:center;overflow:hidden;background:url(img/swirl.webp) left bottom/100% auto no-repeat,linear-gradient(100deg,#F7F2FD,#EDE4FA 45%,#D9C4F3)}
+.hero h1{color:#35164F;font-size:clamp(30px,4vw,40px);font-weight:800}
+.hero h1 span{border-bottom:4px solid #7838CB}
+.hero p{color:#1A2233;font-size:19px;margin:0 0 18px;max-width:34em}
+.hero img{height:270px;width:auto;margin:-32px -40px -32px auto;flex-shrink:0}
+.chappy{display:flex;align-items:flex-end;gap:16px;margin:24px 0}
+.chappy>img{width:120px;height:auto}
+.bubble{position:relative;flex:1;background:var(--panel);border:2px solid #7838CB;border-radius:16px;padding:16px 20px}
+.bubble:before{content:"";position:absolute;left:-12px;bottom:28px;border-width:10px 12px 10px 0;border-style:solid;border-color:transparent #7838CB transparent transparent}
+.bubble b{display:block;font-size:19px;color:var(--violet);margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 12px;text-align:center;text-decoration:none;color:var(--ink)}
+.tile:hover{border-color:var(--violet)}
+.tile svg{width:44px;height:44px;fill:var(--violet)}
+.tile strong{display:block;font-size:20px;color:var(--violet);font-weight:600;margin-top:6px}
+.tile span{font-size:14px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+.card h3{font-size:20px}
+.steps{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.steps li{text-align:center;border-top:4px solid var(--line);padding-top:10px}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--line);color:var(--muted);font-weight:700}
+.steps b{display:block;font-size:15px;margin-top:4px}
+.steps small{color:var(--muted);font-size:13px}
+.steps .done{border-color:#7838CB}.steps .done .dot{background:#7838CB;color:#fff}
+.steps .cur{border-color:var(--mint)}.steps .cur .dot{background:var(--mint);color:#1A2233}
+.steps .bad{border-color:#B91C1C}.steps .bad .dot{background:var(--high-bg);color:var(--high)}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.b-Low{background:var(--low-bg);color:var(--low)}.b-Medium{background:var(--med-bg);color:var(--med)}.b-High{background:var(--high-bg);color:var(--high)}
+.s-active{background:#15803D;color:#fff}.s-under{background:#B45309;color:#fff}.s-done{background:#15803D;color:#fff}.s-rej{background:#B91C1C;color:#fff}.s-wait{background:#1D4ED8;color:#fff}
+.form{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+label{font-weight:600;display:block;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;border:1px solid #8A7C9C;border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);font-size:16px}
+.checks label{font-weight:400;display:flex;gap:10px;align-items:center;margin:6px 0}
+.checks input{width:20px;height:20px;accent-color:#7838CB}
+.score{position:sticky;top:12px}
+.big{font-size:48px;font-weight:800;line-height:1}
+.why{list-style:none;padding:0;margin:12px 0;font-size:15px}
+.why li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+.err{color:var(--high);font-weight:600;margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:14px;border-bottom:2px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:40px;line-height:1;color:var(--violet)}
+.kpi span{color:var(--muted);font-size:14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;border-radius:6px}
+.bar em{font-style:normal;font-weight:700;text-align:right}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));background:#1A2233;color:#fff;padding:12px 18px;border-radius:10px;z-index:30;max-width:min(92vw,520px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast b{color:var(--mint)}
+.tour{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:340px;background:var(--panel);border:2px solid #7838CB;border-radius:16px;padding:16px;z-index:20;box-shadow:0 8px 24px rgba(53,22,79,.25)}
+.tour small{color:var(--muted);font-weight:600}
+.tour p{margin:6px 0 12px;font-size:15px}
+.chatbtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:21;border-radius:999px;padding:6px 16px 6px 6px;background:var(--plum);color:#fff;border:0;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:52px}
+.chatbtn img{width:40px;height:40px;border-radius:50%;background:#EDE4FA}
+.chat{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:360px;height:min(520px,70vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;z-index:22;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.chat header{background:var(--plum);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700}
+.chat header img{width:34px;height:34px;border-radius:50%;background:#EDE4FA}
+.chat header button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:12px;font-size:15px}
+.m.bot{background:var(--lav);align-self:flex-start}
+.m.me{background:#7838CB;color:#fff;align-self:flex-end}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 8px}
+.muted{color:var(--muted)}
+footer{background:var(--plum);color:#EDE4FA;margin-top:40px;padding-block:24px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.flinks{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.flinks a{color:#EDE4FA;font-weight:600;text-decoration:none;padding:6px 0}.flinks a:hover{color:var(--mint);text-decoration:underline}.fsmall{flex-basis:100%;border-top:1px solid rgba(237,228,250,.25);padding-top:12px;font-size:13px;color:#BFA0F1}
+footer b{color:#fff;font-size:19px;display:block}footer em{color:var(--mint);font-style:normal;font-weight:600}
+.kbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kbgrid h3{font-size:18px;color:var(--violet)}
+.kbgrid a{display:block;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.kbgrid a:hover{color:var(--violet)}
+.art{max-width:760px}.art h1{font-size:34px;color:var(--ink)}.art li{margin:4px 0}.art table{margin:8px 0}.art td,.art th{border:1px solid var(--line)}
+.crumb{font-size:14px;margin:20px 0 8px;color:var(--muted)}
+.ws{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.wsbar{background:#35164F;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.wsbar b{font-size:17px}.wsbar span{margin-left:auto;font-size:13px;color:#BFA0F1}
+.wsbody{display:grid;grid-template-columns:200px minmax(0,1fr)}
+.wsnav{background:var(--lav);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+.wsnav button{text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;font-weight:600;color:var(--ink);cursor:pointer}
+.wsnav button.on{background:#7838CB;color:#fff}
+.wsmain{padding:20px;min-height:460px}
+.wscards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.wscard{border:1px solid var(--line);border-radius:12px;padding:14px;border-top:4px solid var(--c)}
+.wscard b{display:block;font-size:36px;line-height:1}.wscard span{color:var(--muted);font-size:14px}
+.linkbtn{background:none;border:0;color:var(--violet);font-weight:700;cursor:pointer;padding:0;text-align:left;text-decoration:underline}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;margin:12px 0}
+.fields div{border-bottom:1px solid var(--line);padding:8px 0}.fields small{display:block;color:var(--muted);font-size:13px}
+.lock{font-size:12px;color:var(--muted)}
+.bell{position:relative;background:none;border:0;color:#EDE4FA;cursor:pointer;padding:8px;border-radius:8px}.bell:hover{background:rgba(237,228,250,.14)}
+.bell span{position:absolute;top:2px;right:0;background:var(--mint);color:#1A2233;font-size:12px;font-weight:800;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.inbox{position:fixed;top:calc(72px + env(safe-area-inset-top,0px));right:max(16px,4vw);width:min(400px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px}
+.inbox h3{font-size:18px}.mail{border-top:1px solid var(--line);padding:10px 0;font-size:15px}.mail small{color:var(--muted);display:block}
+@media(max-width:860px){.kbgrid,.wscards{grid-template-columns:minmax(0,1fr)}.wsbody{grid-template-columns:minmax(0,1fr)}.wsnav{flex-direction:row;flex-wrap:wrap}.fields{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.form,.two{grid-template-columns:minmax(0,1fr)}.score{position:static}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero img{height:210px}}
+@media(max-width:600px){.hero{flex-wrap:wrap;padding:24px 20px 0}.hero img{height:auto;width:66%;max-width:240px;margin:8px auto 0}.hero .btn{width:100%}
+.chappy{flex-direction:column;align-items:center;gap:4px}.chappy>img{width:90px}.bubble:before{left:50%;top:-12px;bottom:auto;margin-left:-10px;border-width:0 10px 12px 10px;border-color:transparent transparent #7838CB transparent}
+.steps{grid-template-columns:minmax(0,1fr)}.steps li{display:flex;align-items:center;gap:12px;text-align:left;border-top:0;border-left:4px solid var(--line);padding:6px 0 6px 12px}.steps b{margin:0}.steps small{margin-left:auto}
+.tour{left:8px;right:8px;width:auto}.chat{right:8px;left:8px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px))}.chatbtn{bottom:calc(150px + env(safe-area-inset-bottom,0px))}body.notour .chat,body.notour .chatbtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))}body.notour .chat{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+table.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:600}
+.nav a{padding:6px 8px;font-size:14px}.chatbtn{padding:6px;font-size:0;gap:0}.who{flex:1 1 100%}.who select{flex:1}}
+@media(prefers-reduced-motion:no-preference){.toast{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,-8px)}}}
+img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a href="#home" aria-label="Permission Slip home"><img class="logo" src="img/wordmark.webp" alt="Permission Slip"></a>
+  <nav class="nav" id="nav" aria-label="Main"></nav>
+  <button class="bell" id="bell" type="button" aria-label="Email inbox"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg><span id="bellN" hidden></span></button>
+  <div class="who"><label for="user" style="margin:0;font-weight:600">Viewing as</label><select id="user"></select></div>
+</div></header>
+<div class="note"><div class="wrap">
+  <p><b>Live demo of Permission Slip.</b> This is a copy of my ServiceNow portal that runs in your browser with sample data, so you can try every role. Switch people with <b>Viewing as</b>.</p>
+  <button class="btn sm" id="tourBtn" type="button">Guided tour</button>
+  <button class="btn sm" id="resetBtn" type="button">Reset demo</button>
+</div></div>
+<main class="wrap" id="view"></main>
+<footer><div class="wrap"><div><b>Permission Slip</b><em>Innovate responsibly.</em></div><nav class="flinks" aria-label="Footer"><a href="#help" data-kb="">Help Center</a><a href="#help" data-kb="KB0010009">AI use guidelines</a><a href="#oops">Report an AI issue</a></nav><div class="fsmall">Every AI tool gets a permission slip before it goes to work. Built by Tonieka Lloyd on ServiceNow.</div></div></footer>
+
+<section class="inbox" id="inbox" hidden aria-label="Email inbox"></section>
+<div class="tour" id="tour" hidden></div>
+<button class="chatbtn" id="chatBtn" type="button"><img src="img/chappy-avatar.webp" alt="">Ask Chappy</button>
+<section class="chat" id="chat" hidden aria-label="Chat with Chappy">
+  <header><img src="img/chappy-avatar.webp" alt="">Chappy<button type="button" id="chatX" aria-label="Close chat">×</button></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="chatForm"><input type="text" id="chatIn" placeholder="Try: tier, start, check, oops" aria-label="Message Chappy"><button class="btn pri sm">Send</button></form>
+</section>
+
+<script>
+{
+const USERS={penny:{name:'Penny Fieldtrip',first:'Penny',role:'Teacher · requester',roles:['requester']},
+delores:{name:'Delores Tardy',first:'Delores',role:'AI Review Board · reviewer',roles:['requester','reviewer']},
+rex:{name:'Rex Recess',first:'Rex',role:'Principal · governance admin',roles:['requester','reviewer','auditor']},
+gerald:{name:'Gerald Gradebook',first:'Gerald',role:'Auditor',roles:['requester','auditor']},
+abel:{name:'Abel Tuter',first:'Abel',role:'Employee · no role',roles:[]}};
+const ICONS={req:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4z"/></svg>',
+slips:'<svg viewBox="0 0 24 24"><path d="M4 5h2v2H4zm4 0h12v2H8zM4 11h2v2H4zm4 0h12v2H8zm-4 6h2v2H4zm4 0h12v2H8z"/></svg>',
+reg:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z"/></svg>',
+chat:'<svg viewBox="0 0 24 24"><path d="M4 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm16 4h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1v2l-3-2h-5a1 1 0 0 1-1-1v-1h5a3 3 0 0 0 3-3z"/></svg>'};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const plusYear=s=>{const [y,m,d]=s.split('-');return (+y+1)+'-'+m+'-'+d};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seed(){return{user:'penny',next:1033,
+req:[{n:1023,tool:'Field Trip Planner',vendor:'TripKit',purpose:'Plan bus routes and timing for field trips.',by:'penny',int:1,cus:0,hea:0,ext:0,ppl:0,state:'done',on:'2026-12-05'},
+{n:1025,tool:'Spelling Bee Buddy',vendor:'WordWorks',purpose:'Practice spelling lists with my class.',by:'penny',int:1,cus:0,hea:0,ext:0,ppl:0,state:'done',on:'2026-12-06'},
+{n:1026,tool:'Parent Newsletter Writer',vendor:'NewsNest',purpose:'Draft the monthly parent newsletter.',by:'penny',int:0,cus:1,hea:0,ext:0,ppl:0,state:'done',on:'2026-12-06'},
+{n:1027,tool:'Nurse Visit Notes',vendor:'CareScribe',purpose:'Summarize nurse office visits.',by:'penny',int:1,cus:0,hea:1,ext:0,ppl:0,state:'rej',on:'2026-12-06'},
+{n:1030,tool:'Quiz Maker Pro',vendor:'QuizHive',purpose:'Make quizzes from my lesson slides and share them with parents.',by:'penny',int:0,cus:1,hea:0,ext:0,ppl:0,state:'wait',on:today()},
+{n:1031,tool:'Hall Pass Helper',vendor:'PassPal',purpose:'Track hall passes during class.',by:'abel',int:1,cus:0,hea:0,ext:0,ppl:0,state:'done',on:'2026-12-06'},
+{n:1032,tool:'Behavior Tracker AI',vendor:'ClassPulse',purpose:'Flag students who may need a check-in.',by:'abel',int:0,cus:1,hea:0,ext:0,ppl:1,state:'wait',on:today()}],
+dec:[{n:1023,d:'Approved',who:'System',note:'Low risk, approved automatically.'},{n:1025,d:'Approved',who:'System',note:'Low risk, approved automatically.'},
+{n:1026,d:'Approved with conditions',who:'Rex Recess',note:'Use the district newsletter template.'},{n:1027,d:'Rejected',who:'Delores Tardy',note:'Health data needs a signed vendor agreement first.'},{n:1031,d:'Approved',who:'System',note:'Low risk, approved automatically.'}],
+note:[{to:'penny',n:1023,t:'Field Trip Planner was approved automatically (Low risk).',at:'Dec 5'},{to:'penny',n:1025,t:'Spelling Bee Buddy was approved automatically (Low risk).',at:'Dec 6'},{to:'penny',n:1026,t:'Parent Newsletter Writer was approved with conditions by Rex Recess: "Use the district newsletter template."',at:'Dec 6'},{to:'penny',n:1027,t:'Nurse Visit Notes was rejected by Delores Tardy: "Health data needs a signed vendor agreement first."',at:'Dec 6'},{to:'abel',n:1031,t:'Hall Pass Helper was approved automatically (Low risk).',at:'Dec 6'}],
+reg:[{tool:'Chalk Talk',owner:'Delores Tardy',status:'active',data:'Internal data',rev:'2026-11-30'},{tool:'Hall Pass Helper',owner:'Abel Tuter',status:'active',data:'Internal data',rev:'2027-12-06'},{tool:'Doodle Bot',owner:'Rex Recess',status:'under',data:'Internal data',rev:'2027-03-02',why:'Oops report'},
+{tool:'Field Trip Planner',owner:'Penny Fieldtrip',status:'active',data:'Internal data',rev:'2027-12-05'},{tool:'Spelling Bee Buddy',owner:'Penny Fieldtrip',status:'under',data:'Internal data',rev:'2027-12-06',why:'Oops report'},
+{tool:'Parent Newsletter Writer',owner:'Penny Fieldtrip',status:'active',data:'Customer data',rev:'2027-12-06'},{tool:'CallNote AI',owner:'Rex Recess',status:'under',data:'Customer data',rev:'2026-10-01',why:'Review date passed'},
+{tool:'MarketGen',owner:'Gerald Gradebook',status:'under',data:'Internal data',rev:'2026-11-15',why:'Review date passed'}],
+inc:[{tool:'Doodle Bot',what:'Drew something off-topic for a class.'},{tool:'Spelling Bee Buddy',what:'Accepted wrong spellings as correct.'},{tool:'MarketGen',what:'Made up a statistic in a flyer.'}]}}
+let S;try{S=JSON.parse(localStorage.getItem('ps-demo-v2'))}catch(e){}
+if(!S||!S.req)S=(window.claude?.hot?.data&&window.claude.hot.data.req)?window.claude.hot.data:seed();
+const save=()=>{try{localStorage.setItem('ps-demo-v2',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+const me=()=>USERS[S.user]||USERS.penny;const stamp=()=>{const d=new Date();return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+function notify(r,text){(S.note=S.note||[]).push({to:r.by,n:r.n,t:text,at:stamp(),unread:1})}const has=r=>me().roles.includes(r);
+function score(r){const parts=[];if(r.int)parts.push(['Internal data',1]);if(r.ext)parts.push(['External audience',2]);if(r.cus)parts.push(['Customer data',3]);if(r.ppl)parts.push(['Decisions about people',3]);
+const pts=parts.reduce((a,p)=>a+p[1],0);const tier=r.hea||pts>=6?'High':pts>=3?'Medium':'Low';return{pts,parts,tier}}
+const reviewer=t=>t==='Low'?'Nobody. Approved automatically':t==='Medium'?"The requester's manager (Rex Recess)":'The AI Review Board';
+const decOf=n=>S.dec.filter(d=>d.n===n).slice(-1)[0];
+const regOf=t=>S.reg.find(x=>x.tool.toLowerCase()===String(t).toLowerCase());
+const stateBadge=r=>r.state==='done'?'<span class="badge s-done">Closed Complete</span>':r.state==='rej'?'<span class="badge s-rej">Closed Incomplete</span>':'<span class="badge s-wait">Waiting for approval</span>';
+const tierBadge=t=>`<span class="badge b-${t}">${t}</span>`;
+function toast(html){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=html;document.body.appendChild(t);setTimeout(()=>t.remove(),4200)}
+function journey(r){if(!r)return'<p>You haven\'t asked for a tool yet. Start with Request a Slip.</p>';const sc=score(r),d=decOf(r.n),rej=r.state==='rej',inR=r.state==='done'&&regOf(r.tool);
+const st=[['Request','PSR000'+r.n,1,0],['Risk assessment',sc.tier+' risk',1,0],['Review',sc.tier==='Low'?'Auto-approved':d?'Reviewed':'Waiting on reviewer',!!d,0],['Decision',d?d.d:'Pending',!!d,rej],['Registry',inR?'Added':rej?'Not added':'Pending',!!inR,rej]];
+let cur=false;return`<p><b>${esc(r.tool)}</b> · PSR000${r.n}</p><ol class="steps">${st.map((s,i)=>{let c=s[3]?'bad':s[2]?'done':'';if(!c&&!cur){c='cur';cur=true}return`<li class="${c}"><span class="dot">${i+1}</span><b>${s[0]}</b><small>${esc(s[1])}</small></li>`}).join('')}</ol>`}
+const mine=()=>S.req.filter(r=>r.by===S.user).sort((a,b)=>b.n-a.n);
+const V={};
+V.home=()=>`<section class="hero"><div><h1>Get the OK before you <span>use AI.</span></h1><p>Ask for approval for an AI tool, track your request, and see which tools are already approved.</p><a class="btn pri" href="#request">Request a Slip</a></div><img src="img/hero-art.webp" alt="A permission slip on a clipboard with an Approved stamp"></section>
+<section class="chappy"><img src="img/chappy.webp" alt="Chappy, the Permission Slip helper"><div class="bubble"><b>Hi ${me().first}! I'm Chappy. What can I help with?</b><div class="row"><a class="btn pri sm" href="#request">Start a request</a><a class="btn sm" href="#slips">Check my request</a><button class="btn sm" type="button" data-chat="tier">Explain risk tiers</button><a class="btn sm" href="#oops">Report an AI issue</a></div></div></section>
+<nav class="tiles" aria-label="Shortcuts"><a class="tile" href="#request">${ICONS.req}<strong>Request a Slip</strong><span>Ask to use a new AI tool</span></a><a class="tile" href="#slips">${ICONS.slips}<strong>My Slips</strong><span>Track your requests</span></a>${has('requester')?`<a class="tile" href="#registry">${ICONS.reg}<strong>AI Tool Registry</strong><span>See approved tools</span></a>`:''}<a class="tile" href="#chappy" data-chat="open">${ICONS.chat}<strong>Ask Chappy</strong><span>Get quick answers</span></a></nav>
+<section class="card"><h3>Approval Journey</h3>${journey(mine()[0])}</section>`;
+const PRE={low:{tool:'Lunch Menu Helper',vendor:'MenuMate',purpose:'Write the weekly lunch menu announcement.',int:1},
+high:{tool:'Counselor Notes AI',vendor:'MindMemo',purpose:'Summarize counselor session notes.',int:1,hea:1},
+med:{tool:'Field Day Planner',vendor:'PlayPlan',purpose:'Plan field day stations and send the schedule to families.',cus:1}};
+V.request=()=>`<h2 style="margin-top:24px">Request a Slip</h2><p class="muted">Any employee can ask. Your answers set the risk tier, and the tier decides who reviews it.</p>
+<div class="row" style="margin-bottom:12px"><span class="muted" style="align-self:center">Fill it in for me:</span><button class="btn sm" type="button" data-pre="low">Low example</button><button class="btn sm" type="button" data-pre="med">Medium example</button><button class="btn sm" type="button" data-pre="high">High example</button></div>
+<div class="form"><form class="card" id="reqForm" novalidate>
+<label for="f-tool">Tool name *</label><input type="text" id="f-tool">
+<label for="f-vendor">Vendor *</label><input type="text" id="f-vendor">
+<label for="f-purpose">What will you use it for? *</label><textarea id="f-purpose" rows="3"></textarea>
+<label for="f-aud">Who will see what it makes?</label><select id="f-aud"><option value="0">Internal (staff only)</option><option value="1">External (students, parents or the public)</option></select>
+<label>What data will you put into it?</label><div class="checks"><label><input type="checkbox" id="f-int"> Internal data (lesson plans, schedules)</label><label><input type="checkbox" id="f-cus"> Customer data (student or parent info)</label><label><input type="checkbox" id="f-hea"> Health data (nurse or counselor info) <a href="#help" data-kb="KB0010004" style="font-size:14px">What counts?</a></label></div>
+<label>Will it help make decisions about people?</label><div class="checks"><label><input type="checkbox" id="f-ppl"> Yes, like grading, discipline or who gets follow-up</label></div>
+<p class="err" id="f-err" role="alert" hidden></p>
+<div style="margin-top:16px"><button class="btn pri">Submit</button></div></form>
+<aside class="card score" id="scoreCard" aria-live="polite"></aside></div>`;
+function readForm(){const g=id=>document.getElementById(id);return{tool:g('f-tool').value.trim(),vendor:g('f-vendor').value.trim(),purpose:g('f-purpose').value.trim(),ext:+g('f-aud').value,int:+g('f-int').checked,cus:+g('f-cus').checked,hea:+g('f-hea').checked,ppl:+g('f-ppl').checked}}
+function drawScore(){const c=document.getElementById('scoreCard');if(!c)return;const r=readForm(),s=score(r);
+c.innerHTML=`<p class="muted" style="margin:0">Risk preview</p><div style="display:flex;align-items:baseline;gap:12px;margin:6px 0"><span class="big">${s.pts}</span><span class="muted">points</span>${tierBadge(s.tier)}</div>
+<ul class="why">${s.parts.map(p=>`<li><span>${p[0]}</span><b>+${p[1]}</b></li>`).join('')||'<li><span>Nothing risky selected</span><b>0</b></li>'}${r.hea?'<li><span>Health data</span><b>Always High</b></li>':''}</ul>
+<p style="margin:0"><b>Who reviews it:</b> ${reviewer(s.tier)}</p><p class="muted" style="font-size:14px;margin:10px 0 0">Low 0 to 2 · Medium 3 to 5 · High 6+ or any health data</p>`}
+function submitReq(e){e.preventDefault();const r=readForm(),er=document.getElementById('f-err');
+if(!r.tool||!r.vendor||!r.purpose){er.textContent='Please fill in the tool name, vendor and what you will use it for.';er.hidden=false;return}
+const n=S.next++;const s=score(r);const q={...r,n,by:S.user,on:today(),state:'wait'};S.req.push(q);
+if(s.tier==='Low'){q.state='done';S.dec.push({n,d:'Approved',who:'System',note:'Low risk, approved automatically.'});addReg(q);notify(q,`${r.tool} was approved automatically (Low risk).`);toast(`<b>PSR000${n} approved automatically.</b> Low risk tools don't wait on anybody. ${esc(r.tool)} is in the Registry.`)}
+else toast(`<b>PSR000${n} submitted.</b> ${s.tier} risk, so it went to ${s.tier==='Medium'?'your manager, Rex':'the AI Review Board'}.`);
+save();location.hash='#slips';tourCheck()}
+function addReg(q){const ex=regOf(q.tool);const data=[q.int&&'Internal data',q.cus&&'Customer data',q.hea&&'Health data'].filter(Boolean).join(', ')||'Public info only';
+if(ex){ex.status='active';ex.rev=plusYear(today());delete ex.why}else S.reg.push({tool:q.tool,owner:USERS[q.by]?.name||q.by,status:'active',data,rev:plusYear(today())})}
+V.slips=()=>{const m=mine();const pick=m.find(r=>r.n===window._slip)||m[0];return`<h2 style="margin-top:24px">My Slips</h2><p class="muted">Requests opened by ${me().name}. You only see your own. Click a number to see its journey.</p>
+${m.length?`<section class="card"><h3>Approval Journey</h3>${journey(pick)}</section><div class="card scroll"><table class="stack"><thead><tr><th>Number</th><th>Tool</th><th>Tier</th><th>State</th><th>Decision</th></tr></thead><tbody>
+${m.map(r=>{const d=decOf(r.n);return`<tr${r===pick?' style="background:var(--lav)"':''}><td data-l="Number"><button class="linkbtn" type="button" data-slip="${r.n}">PSR000${r.n}</button></td><td data-l="Tool"><b>${esc(r.tool)}</b></td><td data-l="Tier">${tierBadge(score(r).tier)}</td><td data-l="State">${stateBadge(r)}</td><td data-l="Decision">${d?`${esc(d.d)} by ${esc(d.who)}<br><span class="muted">${esc(d.note)}</span>`:'<span class="muted">Waiting</span>'}</td></tr>`}).join('')}</tbody></table></div>`
+:`<div class="card"><p>You haven't asked for a tool yet.</p><a class="btn pri" href="#request">Request a Slip</a></div>`}`};
+V.registry=()=>!has('requester')?denyRole('the AI Tool Registry','Registry access needs the requester role. People without a role can still request and track their own slips.'):`<h2 style="margin-top:24px">AI Tool Registry</h2><p class="muted">Every approved tool, what data it's approved for, and when it's due for review. A job runs every night and flags anything past its review date.</p>
+<div class="card scroll"><table class="stack"><thead><tr><th>Tool</th><th>Status</th><th>Approved data</th><th>Owner</th><th>Next review</th><th></th></tr></thead><tbody>
+${S.reg.map((x,i)=>`<tr><td data-l="Tool"><b>${esc(x.tool)}</b></td><td data-l="Status">${x.status==='active'?'<span class="badge s-active">Active</span>':`<span class="badge s-under">Under review</span> <span class="muted" style="font-size:13px">${esc(x.why||'')}</span>`}</td><td data-l="Approved data">${esc(x.data)}</td><td data-l="Owner">${esc(x.owner)}</td><td data-l="Next review" style="white-space:nowrap">${x.rev}</td><td data-l="">${x.status==='active'?`<a class="btn sm" href="#oops" data-oops="${i}">Report an issue</a>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+V.oops=()=>!has('requester')?denyRole('Report an AI issue','This is a known limit in version 1.1 of my plan: people without a role can\'t file AI incidents yet. The link still shows for them.'):`<h2 style="margin-top:24px">Report an AI issue</h2><p class="muted">The "Oops" button. Anyone can find it in the footer, on Chappy's bubble, or next to each tool in the Registry. When you report a tool, it goes under review right away.</p>
+<form class="card" id="oopsForm" style="max-width:640px" novalidate><label for="o-tool">Which tool?</label><select id="o-tool">${S.reg.filter(x=>x.status==='active').map(x=>`<option${x.tool===window._oops?' selected':''}>${esc(x.tool)}</option>`).join('')}</select>
+<label for="o-what">What went wrong? *</label><textarea id="o-what" rows="3" placeholder="It made up a fact, shared something it shouldn't, etc."></textarea><p class="err" id="o-err" role="alert" hidden></p>
+<div style="margin-top:16px"><button class="btn pri">Report it</button></div></form>`;
+function submitOops(e){e.preventDefault();const t=document.getElementById('o-tool').value,w=document.getElementById('o-what').value.trim();
+if(!t){return}if(!w){const er=document.getElementById('o-err');er.textContent='Tell us what went wrong so the reviewers can check it.';er.hidden=false;return}
+S.inc.push({tool:t,what:w});const x=regOf(t);x.status='under';x.why='Oops report';save();toast(`<b>Thanks for reporting it.</b> ${esc(t)} is now under review.`);location.hash='#registry';tourCheck()}
+const queue=()=>S.req.filter(r=>r.state==='wait'&&(score(r).tier==='High'?has('reviewer'):S.user==='rex')).sort((a,b)=>b.n-a.n);
+V.approvals=()=>{if(!has('reviewer'))return deny();const q=queue();return`<h2 style="margin-top:24px">Waiting for your decision</h2><p class="muted">${S.user==='rex'?"You see Medium requests from your team and High requests for the AI Review Board.":'High risk requests come to the AI Review Board. Medium ones go to the requester\'s manager.'}</p>
+${q.length?q.map(r=>{const s=score(r);return`<div class="card"><h3>PSR000${r.n} · ${esc(r.tool)}</h3><p class="muted" style="margin:0 0 6px">${tierBadge(s.tier)} ${s.pts} points${r.hea?', health data':''} · requested by ${esc(USERS[r.by]?.name||r.by)} · vendor ${esc(r.vendor)}</p><p>${esc(r.purpose)}</p>
+<label for="n-${r.n}">Notes for the requester</label><textarea id="n-${r.n}" rows="2" placeholder="Required if you reject or add conditions"></textarea><p class="err" id="e-${r.n}" role="alert" hidden></p>
+<div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-dec="ok" data-n="${r.n}">Approve</button><button class="btn" type="button" data-dec="cond" data-n="${r.n}">Approve with conditions</button><button class="btn red" type="button" data-dec="no" data-n="${r.n}">Reject</button></div></div>`}).join(''):'<div class="card"><p>Nothing is waiting for you right now. 🎉</p></div>'}`};
+function decide(n,kind){const note=document.getElementById('n-'+n).value.trim(),er=document.getElementById('e-'+n);
+if(kind!=='ok'&&!note){er.textContent=kind==='no'?'Please add a note before rejecting.':'Please write the conditions in the notes box.';er.hidden=false;return}
+const ok=kind!=='no',label=kind==='ok'?'Approved':kind==='cond'?'Approved with conditions':'Rejected';
+const r=S.req.find(x=>x.n===n);S.dec.push({n,d:label,who:me().name,note:note||'Approved.'});r.state=ok?'done':'rej';if(ok)addReg(r);
+notify(r,`${r.tool} was ${label.toLowerCase()} by ${me().name}${note?`: "${note}"`:'.'}`);save();
+toast(ok?`<b>${label}.</b> ${esc(r.tool)} is in the Registry with a review date of ${plusYear(today())}. ${esc(USERS[r.by]?.first||'The requester')} got an email (see the 🔔 when you switch to them).`:`<b>Rejected.</b> Your note was saved and ${esc(USERS[r.by]?.first||'the requester')} got an email with it.`);render();tourCheck()}
+V.dashboard=()=>{if(!has('reviewer')&&!has('auditor'))return deny();const t={Low:0,Medium:0,High:0};S.req.forEach(r=>t[score(r).tier]++);const mx=Math.max(...Object.values(t),1);
+const act=S.reg.filter(x=>x.status==='active').length,und=S.reg.length-act,pend=S.req.filter(r=>r.state==='wait').length;
+return`<h2 style="margin-top:24px">Permission Slip Overview</h2><p class="muted">${S.user==='gerald'?'Read-only. Auditors can see everything but change nothing.':'Shared with reviewers, auditors and governance admins.'}</p>
+<div class="kpis"><div class="kpi"><b>${S.req.length}</b><span>Requests</span></div><div class="kpi"><b>${pend}</b><span>Waiting for a decision</span></div><div class="kpi"><b>${act}</b><span>Active tools</span></div><div class="kpi"><b>${S.inc.length}</b><span>Open AI incidents</span></div></div>
+<div class="two"><section class="card"><h3>Requests by risk tier</h3><div class="bars">${['Low','Medium','High'].map(k=>`<div class="bar"><span>${k}</span><i style="width:${t[k]/mx*100}%;background:${k==='Low'?'#15803D':k==='Medium'?'#B45309':'#B91C1C'}"></i><em>${t[k]}</em></div>`).join('')}</div></section>
+<section class="card"><h3>Registry by status</h3><div class="bars">${[['Active',act,'#15803D'],['Under review',und,'#B45309']].map(b=>`<div class="bar"><span>${b[0]}</span><i style="width:${b[1]/Math.max(act,und,1)*100}%;background:${b[2]}"></i><em>${b[1]}</em></div>`).join('')}</div></section></div>
+<section class="card scroll"><h3>Every decision, with the reason</h3><table class="stack"><thead><tr><th>Request</th><th>Decision</th><th>By</th><th>Note</th></tr></thead><tbody>${S.dec.slice().reverse().map(d=>{const r=S.req.find(x=>x.n===d.n);return`<tr><td data-l="Request">PSR000${d.n} ${esc(r?r.tool:'')}</td><td data-l="Decision">${esc(d.d)}</td><td data-l="By">${esc(d.who)}</td><td data-l="Note">${esc(d.note)}</td></tr>`}).join('')}</tbody></table></section>`};
+const denyRole=(what,why)=>`<div class="card" style="margin-top:24px"><h3>${me().name} can't open ${what}</h3><p>${why}</p><p class="muted">Switch people with <b>Viewing as</b> to compare.</p></div>`;
+const deny=()=>`<div class="card" style="margin-top:24px"><h3>You don't have access to this page</h3><p>${me().name} doesn't have the role for it. Switch people with <b>Viewing as</b>.</p></div>`;
+const KB=[{"kb": "KB0010004", "t": "What counts as health data?", "c": "Data Types", "b": "<p>Health data is any information about a person's physical or mental health.</p>\n<p><strong>Examples:</strong></p>\n<ul>\n<li>Nurse visit notes and medication lists</li>\n<li>Allergy and dietary records</li>\n<li>Counseling or wellness check notes</li>\n<li>Doctor's notes, accommodation plans, injury reports</li>\n</ul>\n<p><strong>Why it matters:</strong> if an AI tool will touch any health data, tick <em>Touches health data</em> on your request. Your request goes straight to <strong>High</strong> risk and the AI Review Board reviews it, whatever else you answer.</p>\n<p><strong>Not sure?</strong> Tick the box. A reviewer can tell you if it isn't needed.</p>"}, {"kb": "KB0010005", "t": "Customer data vs. internal data", "c": "Data Types", "b": "<p><strong>Customer data</strong> is information about the people we serve: students, parents and families. Names, grades, contact details, attendance and anything else about a student or family counts.</p>\n<p><strong>Internal data</strong> is information about how we run things: staff schedules, lesson plans, meeting notes, budgets and policies.</p>\n<p><strong>How they score:</strong></p>\n<ul>\n<li>Touches customer data: +3 points</li>\n<li>Touches internal data: +1 point</li>\n</ul>\n<p>If a tool uses both, tick both boxes.</p>"}, {"kb": "KB0010006", "t": "How risk tiers work", "c": "Process", "b": "<p>Every request gets a risk score from your answers:</p>\n<ul>\n<li>Touches customer data: +3</li>\n<li>Touches internal data: +1</li>\n<li>Output is shared outside (external audience): +2</li>\n<li>Makes decisions about people: +3</li>\n<li>Touches health data: always High</li>\n</ul>\n<div class=\"scroll\"><table>\n<tr><th>Tier</th><th>Points</th><th>Who decides</th></tr>\n<tr><td>Low</td><td>0 to 2</td><td>Approved automatically</td></tr>\n<tr><td>Medium</td><td>3 to 5</td><td>Your manager</td></tr>\n<tr><td>High</td><td>6+ or any health data</td><td>The AI Review Board</td></tr>\n</table></div>\n<p>You can't pick your tier. Permission Slip sets it from your answers, so answer honestly.</p>"}, {"kb": "KB0010007", "t": "What happens after I submit?", "c": "Process", "b": "<ol>\n<li><strong>Request:</strong> you fill in Request a Slip.</li>\n<li><strong>Assess:</strong> Permission Slip scores the risk and sets the tier.</li>\n<li><strong>Approve:</strong> Low is approved right away. Medium goes to your manager, High to the AI Review Board.</li>\n<li><strong>Track:</strong> you get an email with the decision, and approved tools are added to the AI Tool Registry.</li>\n</ol>\n<p><strong>Where to check:</strong> open <em>My Slips</em> in the footer of the portal, then open your slip to see its Approval Journey.</p>"}, {"kb": "KB0010008", "t": "An AI tool did something wrong", "c": "When Things Go Wrong", "b": "<p>If an approved AI tool gives a wrong, unsafe or unfair result, or shares something it shouldn't:</p>\n<ol>\n<li>Stop using the tool for that task.</li>\n<li>Report it with the <strong>Oops</strong> button in the footer of the portal. Say which tool, what happened and when.</li>\n<li>A reviewer looks into it. While they do, the tool's Registry status may change to <em>Under review</em>.</li>\n</ol>\n<p>You won't get in trouble for reporting a problem. Reports help keep everyone safe.</p>"}, {"kb": "KB0010009", "t": "AI use guidelines", "c": "Process", "b": "<p><strong>Innovate responsibly.</strong> Before you use any AI tool for school work:</p>\n<ol>\n<li><strong>Get a permission slip first.</strong> Check the AI Tool Registry. If the tool isn't there, use Request a Slip.</li>\n<li><strong>Keep private data private.</strong> Don't paste student, family or health information into a tool unless its slip allows it.</li>\n<li><strong>A person decides.</strong> AI can suggest, but a staff member makes final decisions about people.</li>\n<li><strong>Check the output.</strong> AI makes mistakes, so read it before you share it.</li>\n<li><strong>Speak up.</strong> If something goes wrong, use the Oops button.</li>\n</ol>"}];
+let KBQ='',KBA=null,WS={tab:'home',list:'pending',rec:null};
+V.help=()=>{if(!has('requester')&&!has('auditor'))return denyRole('the Help Center','The knowledge base user criteria allow requesters and auditors to read it.');if(KBA){const a=KB.find(x=>x.kb===KBA);if(a)return`<p class="crumb"><a href="#help" data-kb="">Help Center</a> › ${a.c}</p><article class="card art"><p class="muted" style="margin:0">${a.kb} · ${a.c}</p><h1>${a.t}</h1>${a.b}</article><p><button class="btn sm" type="button" data-kb="">Back to Help Center</button></p>`}
+const q=KBQ.toLowerCase(),hits=KB.filter(a=>!q||(a.t+' '+a.b).toLowerCase().includes(q));const cats=['Data Types','Process','When Things Go Wrong'];
+return`<h2 style="margin-top:24px">Permission Slip Help</h2><p class="muted">The knowledge base. Requesters and auditors can read it, and reviewers can write articles.</p>
+<div class="card"><label for="kbq" style="margin-top:0">Search articles</label><input type="text" id="kbq" value="${esc(KBQ)}" placeholder="Try: health, tier, oops"></div>
+<div class="kbgrid">${cats.map(c=>{const l=hits.filter(a=>a.c===c);return`<section class="card"><h3>${c}</h3>${l.length?l.map(a=>`<a href="#help" data-kb="${a.kb}">${a.t}<br><small class="muted" style="font-weight:400">${a.kb}</small></a>`).join(''):'<p class="muted">No matches</p>'}</section>`}).join('')}</div>`};
+const tierOf=r=>score(r).tier;
+function wsHome(){const p=S.req.filter(r=>r.state==='wait');const pm=p.filter(r=>tierOf(r)==='Medium').length,ph=p.filter(r=>tierOf(r)==='High').length,ur=S.reg.filter(x=>x.status==='under').length;const mx=Math.max(pm,ph,1);const q=queue();
+return`<div class="wscards"><div class="wscard" style="--c:#B45309"><b>${pm}</b><span>Pending Medium</span></div><div class="wscard" style="--c:#B91C1C"><b>${ph}</b><span>Pending High</span></div><div class="wscard" style="--c:#7838CB"><b>${ur}</b><span>Tools under review</span></div></div>
+<div class="two"><section class="card"><h3>Pending by risk tier</h3><div class="bars">${[['Medium',pm,'#B45309'],['High',ph,'#B91C1C']].map(b=>`<div class="bar"><span>${b[0]}</span><i style="width:${b[1]/mx*100}%;background:${b[2]}"></i><em>${b[1]}</em></div>`).join('')}</div><p class="muted" style="font-size:13px;margin:10px 0 0">Active requests waiting for approval. Low ones never wait.</p></section>
+<section class="card"><h3>My approvals</h3>${q.length?q.map(r=>`<p style="margin:6px 0"><button class="linkbtn" type="button" data-rec="${r.n}">PSR000${r.n}</button> ${esc(r.tool)} ${tierBadge(tierOf(r))}</p>`).join(''):'<p class="muted">Nothing waiting for you.</p>'}</section></div>`}
+const LISTS={pending:['Pending approval',()=>S.req.filter(r=>r.state==='wait')],all:['All requests',()=>S.req.slice().sort((a,b)=>b.n-a.n)],under:['Registry: under review',()=>S.reg.filter(x=>x.status==='under')],active:['Registry: active',()=>S.reg.filter(x=>x.status==='active')],inc:['Open AI incidents',()=>S.inc]};
+function runJob(){const t=today();const hit=S.reg.filter(x=>x.status==='active'&&x.rev<t);hit.forEach(x=>{x.status='under';x.why='Review date passed'});save();toast(hit.length?`<b>Flag tools due for review</b> ran. ${hit.length} tool${hit.length>1?'s':''} moved to Under review: ${hit.map(x=>esc(x.tool)).join(', ')}.`:'<b>Flag tools due for review</b> ran. Nothing was past its review date.');render()}
+function wsList(){const [name,f]=LISTS[WS.list];const rows=f();let t;
+if(WS.list==='pending'||WS.list==='all')t=`<thead><tr><th>Number</th><th>Tool</th><th>Tier</th><th>Opened by</th><th>State</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Number"><button class="linkbtn" type="button" data-rec="${r.n}">PSR000${r.n}</button></td><td data-l="Tool">${esc(r.tool)}</td><td data-l="Tier">${tierBadge(tierOf(r))}</td><td data-l="Opened by">${esc(USERS[r.by]?.name||r.by)}</td><td data-l="State">${stateBadge(r)}</td></tr>`).join('')}</tbody>`;
+else if(WS.list==='inc')t=`<thead><tr><th>Number</th><th>Tool</th><th>What went wrong</th></tr></thead><tbody>${rows.map((x,i)=>`<tr><td data-l="Number">PSI000${1001+i}</td><td data-l="Tool">${esc(x.tool)}</td><td data-l="What went wrong">${esc(x.what)}</td></tr>`).join('')}</tbody>`;
+else t=`<thead><tr><th>Tool</th><th>Owner</th><th>Approved data</th><th>Next review</th></tr></thead><tbody>${rows.map(x=>`<tr><td data-l="Tool">${esc(x.tool)}</td><td data-l="Owner">${esc(x.owner)}</td><td data-l="Approved data">${esc(x.data)}</td><td data-l="Next review">${x.rev}</td></tr>`).join('')}</tbody>`;
+return`${S.user==='rex'&&(WS.list==='active'||WS.list==='under')?`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 260px"><b>Scheduled job: Flag tools due for review</b><br><span class="muted">Runs every night at 2:00 AM. Governance admins can run it now.</span></span><button class="btn pri sm" type="button" id="runJob">Execute Now</button></div>`:''}<div class="row" style="margin-bottom:12px">${Object.entries(LISTS).map(([k,v])=>`<button class="btn sm${k===WS.list?' pri':''}" type="button" data-wslist="${k}">${v[0]}</button>`).join('')}</div><h3>${name} <span class="muted" style="font-weight:400">(${rows.length})</span></h3><div class="scroll"><table class="stack">${t}</table></div>`}
+function wsRec(){const r=S.req.find(x=>x.n===WS.rec);if(!r)return wsHome();const s=score(r),ds=S.dec.filter(d=>d.n===r.n),canAct=r.state==='wait'&&queue().some(x=>x.n===r.n);
+return`<p><button class="linkbtn" type="button" data-wstab="list">‹ Back to list</button></p><h3>PSR000${r.n} · ${esc(r.tool)} ${tierBadge(s.tier)}</h3>
+<div class="fields"><div><small>Opened by</small>${esc(USERS[r.by]?.name||r.by)}</div><div><small>Vendor</small>${esc(r.vendor)}</div><div><small>Risk tier <span class="lock">🔒 read-only</span></small>${s.tier}</div><div><small>Risk score <span class="lock">🔒 read-only</span></small>${s.pts}${r.hea?' + health data':''}</div><div><small>State</small>${stateBadge(r)}</div><div><small>Opened</small>${r.on}</div><div style="grid-column:1/-1"><small>Purpose</small>${esc(r.purpose)}</div></div>
+<h3 style="margin-top:16px">Review decisions</h3>${ds.length?ds.map(d=>`<p style="margin:4px 0"><b>${esc(d.d)}</b> by ${esc(d.who)}: ${esc(d.note)}</p>`).join(''):'<p class="muted">None yet.</p>'}
+${r.state==='wait'&&!canAct?`<p class="muted" style="margin-top:12px">Waiting on ${tierOf(r)==='Medium'?'the requester\'s manager, Rex Recess':'the AI Review Board'}. You can view it but not decide.</p>`:''}${canAct?`<div class="card" style="margin-top:12px"><label for="n-${r.n}" style="margin-top:0">Notes for the requester</label><textarea id="n-${r.n}" rows="2" placeholder="Required if you reject or add conditions"></textarea><p class="err" id="e-${r.n}" role="alert" hidden></p><div class="row" style="margin-top:10px"><button class="btn pri" type="button" data-dec="ok" data-n="${r.n}">Approve</button><button class="btn" type="button" data-dec="cond" data-n="${r.n}">Approve with conditions</button><button class="btn red" type="button" data-dec="no" data-n="${r.n}">Reject</button></div></div>`:''}`}
+V.workspace=()=>{if(!has('reviewer'))return`<div class="card" style="margin-top:24px"><h3>Access denied</h3><p>The Review Workspace is only for reviewers. ${me().name} gets the normal portal. Switch to Delores or Rex with <b>Viewing as</b>.</p></div>`;
+const tabs=[['home','Home'],['list','Lists'],['analytics','Analytics']];const body=WS.rec&&WS.tab==='list'?wsRec():WS.tab==='list'?wsList():WS.tab==='analytics'?V.dashboard():wsHome();
+return`<div class="ws"><div class="wsbar"><img src="img/wordmark.webp" alt="" style="height:30px;width:auto"><b>Permission Slip Review Workspace</b><span>Signed in as ${me().name}</span></div><div class="wsbody"><nav class="wsnav" aria-label="Workspace">${tabs.map(t=>`<button type="button" class="${WS.tab===t[0]?'on':''}" data-wstab="${t[0]}">${t[1]}</button>`).join('')}</nav><div class="wsmain">${body}</div></div></div>`};
+const NAV=[['home','Home'],['request','Request a Slip'],['slips','My Slips'],['registry','AI Tool Registry','requester'],['approvals','Approvals','reviewer'],['workspace','Review Workspace','reviewer'],['dashboard','Dashboard','dash']];
+function drawBell(){const n=(S.note||[]).filter(x=>x.to===S.user&&x.unread).length;const b=document.getElementById('bellN');b.hidden=!n;b.textContent=n}
+function drawInbox(){const l=(S.note||[]).filter(x=>x.to===S.user).slice().reverse();document.getElementById('inbox').innerHTML=`<h3>${me().first}'s email</h3><p class="muted" style="margin:0 0 6px;font-size:14px">The "Permission Slip decision" notification. Sent to the requester when a decision is made.</p>${l.length?l.map(x=>`<div class="mail"><small>From Permission Slip · ${esc(x.at)}</small><b>PSR000${x.n}</b> ${esc(x.t)}</div>`).join(''):'<p class="muted">No email yet.</p>'}`}
+function render(){drawBell();const route=(location.hash.slice(1)||'home').split('?')[0];const v=V[route]||V.home;
+document.getElementById('nav').innerHTML=NAV.filter(n=>!n[2]||(n[2]==='dash'?has('reviewer')||has('auditor'):has(n[2]))).map(n=>`<a href="#${n[0]}" class="${n[0]===route?'on':''}">${n[1]}${n[0]==='approvals'&&queue().length?` (${queue().length})`:''}</a>`).join('');
+document.getElementById('view').innerHTML=v();if(route==='request')drawScore();}
+const sel=document.getElementById('user');sel.innerHTML=Object.entries(USERS).map(([k,u])=>`<option value="${k}">${u.name} (${u.role})</option>`).join('');
+function setUser(k){S.user=k;sel.value=k;save();render();chatGreet()}
+sel.addEventListener('change',()=>{setUser(sel.value);toast(`<b>Now viewing as ${me().name}.</b> ${me().role}.`);tourCheck()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pre],[data-dec],[data-chat],[data-oops],[data-go],[data-kb],[data-wstab],[data-wslist],[data-rec],[data-slip]');if(!t)return;
+if(t.dataset.pre){const p={int:0,cus:0,hea:0,ext:0,ppl:0,...PRE[t.dataset.pre]};const g=id=>document.getElementById(id);g('f-tool').value=p.tool;g('f-vendor').value=p.vendor;g('f-purpose').value=p.purpose;g('f-aud').value=p.ext;['int','cus','hea','ppl'].forEach(k=>g('f-'+k).checked=!!p[k]);drawScore()}
+if(t.dataset.dec)decide(+t.dataset.n,t.dataset.dec);
+if(t.dataset.chat){e.preventDefault();openChat();if(t.dataset.chat!=='open')ask(t.dataset.chat)}
+if(t.dataset.oops)window._oops=S.reg[+t.dataset.oops].tool;
+if(t.dataset.go)tourGo(+t.dataset.go);
+if(t.dataset.kb!==undefined){e.preventDefault();KBA=t.dataset.kb||null;if(location.hash!=='#help')location.hash='#help';else{render();scrollTo(0,0)}}
+if(t.dataset.wstab){WS.tab=t.dataset.wstab;WS.rec=null;render()}
+if(t.dataset.wslist){WS.list=t.dataset.wslist;WS.rec=null;render()}
+if(t.dataset.rec){WS.tab='list';WS.rec=+t.dataset.rec;render()}
+if(t.dataset.slip){window._slip=+t.dataset.slip;render()}});
+document.addEventListener('click',e=>{if(e.target.id==='runJob')runJob();const b=e.target.closest('#bell');const box=document.getElementById('inbox');if(b){box.hidden=!box.hidden;if(!box.hidden){drawInbox();(S.note||[]).forEach(x=>{if(x.to===S.user)x.unread=0});save();drawBell()}}else if(!e.target.closest('#inbox'))box.hidden=true});
+document.addEventListener('input',e=>{if(e.target.closest('#reqForm'))drawScore();if(e.target.id==='kbq'){KBQ=e.target.value;const pos=e.target.selectionStart;render();const k=document.getElementById('kbq');k.focus();k.setSelectionRange(pos,pos)}});
+document.addEventListener('submit',e=>{if(e.target.id==='reqForm')submitReq(e);if(e.target.id==='oopsForm')submitOops(e)});
+window.addEventListener('hashchange',()=>{if(location.hash!=='#help'&&!document.activeElement?.dataset?.kb)KBA=null;if(location.hash==='#chappy'){openChat();history.replaceState(null,'','#home')}render();scrollTo(0,0)});
+// Chappy
+const chat=document.getElementById('chat'),msgs=document.getElementById('msgs');
+function say(text,who){const m=document.createElement('div');m.className='m '+(who||'bot');m.innerHTML=text;msgs.appendChild(m);msgs.scrollTop=msgs.scrollHeight}
+function chatGreet(){msgs.innerHTML='';say(`Hi ${me().first}! I can help you start a slip, check one, explain the risk tiers, or report a problem. Try one of the buttons.`)}
+function openChat(){chat.hidden=false;document.getElementById('chatIn').focus({preventScroll:true});tourCheck('chat')}
+const TOPICS={start:()=>`Let's do it! <a href="#request">Open Request a Slip</a>. Tell it the tool, the vendor, and what data you'll put in.`,
+check:()=>{const r=mine()[0];return r?`Your newest slip is <b>PSR000${r.n} ${esc(r.tool)}</b>: ${r.state==='done'?'approved ✅':r.state==='rej'?'not approved. Check My Slips for the reason.':'waiting for a decision.'} <a href="#slips">See My Slips</a>`:'You don\'t have any slips yet. <a href="#request">Start one</a>.'},
+tier:()=>`Here's how tiers work:<br><b>Low</b> (0 to 2 points): approved automatically.<br><b>Medium</b> (3 to 5): your manager reviews it.<br><b>High</b> (6+, or any health data): the AI Review Board reviews it.<br>Points: internal data +1, external audience +2, customer data +3, decisions about people +3. <a href="#help" data-kb="KB0010006">Read the full article</a>`,
+oops:()=>`Sorry about that! <a href="#oops">Report an AI issue</a> and the tool goes under review right away.`};
+const KEYS={start:['start','new','request','slip'],check:['check','status','my','track'],tier:['tier','tiers','risk','points','score'],oops:['oops','wrong','problem','issue','broke','report']};
+function ask(k){say(esc(k),'me');let topic=TOPICS[k]?k:Object.keys(KEYS).find(t=>KEYS[t].some(w=>k.toLowerCase().split(/\W+/).includes(w)));
+setTimeout(()=>say(topic?TOPICS[topic]():'I only know a few things so far. Try <b>start</b>, <b>check</b>, <b>tier</b> or <b>oops</b>.'),350)}
+document.getElementById('chips').innerHTML=Object.keys(TOPICS).map(k=>`<button class="btn sm" type="button" data-chat="${k}">${k}</button>`).join('');
+document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('chatIn');if(i.value.trim())ask(i.value.trim());i.value=''});
+document.getElementById('chatBtn').addEventListener('click',()=>chat.hidden?openChat():chat.hidden=true);
+document.getElementById('chatX').addEventListener('click',()=>chat.hidden=true);
+msgs.addEventListener('click',e=>{if(e.target.closest('a'))chat.hidden=window.innerWidth<600});
+// Guided tour
+const TOUR=[['penny','home','You are <b>Penny</b>, a teacher. Click <b>Ask Chappy</b> and type <b>tier</b> to see how risk is scored.'],
+['penny','help','Penny checks the <b>Help Center</b> first. Open <b>What counts as health data?</b> or search for a word like <b>oops</b>.'],
+['penny','request','Request a Low risk tool. Click <b>Low example</b>, watch the risk preview, then <b>Submit</b>. It gets approved in seconds.'],
+['penny','request','Now a risky one. Click <b>High example</b> (it touches health data) and <b>Submit</b>. It goes to the AI Review Board.'],
+['delores','approvals','You are <b>Delores</b> on the AI Review Board. Try <b>Reject</b> with no note first. Then write a reason and reject it.'],
+['rex','approvals','You are <b>Rex</b>, Penny\'s manager. Approve the Medium request <b>Quiz Maker Pro</b>. It goes straight into the Registry.'],
+['penny','registry','Back to Penny. Click the ✉️ at the top to see the decision emails she got. Then click <b>Report an issue</b> next to Quiz Maker Pro and watch its status change.'],
+['delores','workspace','Reviewers also get the <b>Review Workspace</b>: score cards, pending by tier, and My Approvals. Click <b>Lists</b>, then a request number to open its record. Risk fields are read-only.'],
+['abel','home','<b>Abel</b> has no Permission Slip role. Any employee can still request and track their own slips, but the Registry and Help Center are hidden. Try the footer links to see what he gets.'],
+['gerald','dashboard','You are <b>Gerald</b>, the auditor. Everything you did shows up here, with every decision and its reason. Gerald can look but not change anything.']];
+let T=-1;const tour=document.getElementById('tour');
+function tourDraw(){if(T<0){tour.hidden=true;document.body.classList.add('notour');return}document.body.classList.remove('notour');const s=TOUR[T];tour.hidden=false;
+tour.innerHTML=`<small>Guided tour · step ${T+1} of ${TOUR.length}</small><p>${s[2]}</p><div class="row"><button class="btn sm" type="button" data-go="${T-1}" ${T?'':'disabled'}>Back</button><button class="btn pri sm" type="button" data-go="${T+1<TOUR.length?T+1:-1}">${T+1<TOUR.length?'Next':'Finish'}</button><button class="btn sm" type="button" data-go="-1" style="margin-left:auto">Close</button></div>`}
+function tourGo(i){T=i;if(i>=0){const s=TOUR[i];if(S.user!==s[0])setUser(s[0]);location.hash='#'+s[1];render()}tourDraw();if(i===-1&&T===-1)toast('<b>That\'s Permission Slip!</b> Every AI tool gets a permission slip before it goes to work.')}
+function tourCheck(){}
+document.getElementById('tourBtn').addEventListener('click',()=>tourGo(0));
+document.getElementById('resetBtn').addEventListener('click',()=>{S=seed();save();T=-1;tourDraw();chat.hidden=true;location.hash='#home';render();chatGreet();toast('<b>Demo reset.</b> Sample data is back.')});
+sel.value=S.user;render();chatGreet();tourDraw();
+}
+</script>
+
+</body>
+</html>
