@@ -4,6 +4,8 @@
 
 👉 **Try it here: https://teedotlloyd-beep.github.io/permission-slip-demo/**
 
+🎬 **Watch the 2-minute walkthrough: https://teedotlloyd-beep.github.io/permission-slip-demo/video/permission-slip-walkthrough.mp4**
+
 This is a clickable copy of the portal from my ServiceNow app, Permission Slip. My PDI goes to sleep when nobody's using it, so I made this version that runs right in your browser with sample data. Nothing you click here touches a real instance.
 
 ## What you can try
@@ -12,7 +14,7 @@ This is a clickable copy of the portal from my ServiceNow app, Permission Slip. 
 - Approve, approve with conditions, or reject as Delores or Rex.
 - Check the email inbox, the AI Tool Registry, the Help Center, the Review Workspace and the dashboard.
 - Report an AI issue (the Oops button) and see the tool flip to Under review.
-- Ask Chappy: try `start`, `check`, `tier` or `oops`.
+- Ask Chappy, my AI Chaperone: try `start`, `check`, `tier` or `oops`.
 - Click **Guided tour** for a 10-step walkthrough, and **Reset demo** to start over.
 
 ## The real app
